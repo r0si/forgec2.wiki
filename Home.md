@@ -1,5 +1,7 @@
 # ⚒️ ForgeC2 — Feature Tour
 
+**中文版：[功能介绍（中文）](Home-zh)**
+
 **ForgeC2** is a self-hosted, open-source **command and control (C2) framework** for authorized red team operations and adversary simulation. It ships as a **single binary** with an embedded web console, so there is nothing to deploy besides one executable.
 
 - **Source & releases:** https://github.com/r0si/forgec2
