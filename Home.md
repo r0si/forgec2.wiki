@@ -226,8 +226,9 @@ who authenticated, from which IP, from which country, when, and with what result
   when the flag is off. The **same chain** resolves an agent's check-in IP for the console's
   country/coordinate columns; only ip-api.com publishes coordinates, so a fallback answer updates
   country and city without moving the agent's map marker.
-- **Not a public-demo surface.** The demo observer role does not hold `audit.read`, so visitor IPs are
-  never exposed on the public demo.
+- **Visible on the public demo.** The demo observer holds `audit.read`, so the Audit page and its Login log
+  are part of the tour: every visitor can see sign-in records (time, user, IP, country), including other
+  visitors' and the operator's. That is a deliberate trade-off for a demo whose observability is the point.
 
 ---
 
