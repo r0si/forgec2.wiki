@@ -206,6 +206,9 @@ who authenticated, from which IP, from which country, when, and with what result
 
 - **Columns**: time (RFC3339, UTC), user, IP, country, result, details — with a user-substring filter,
   a success/failed filter and server-side pagination.
+- **Export page CSV** downloads the visible page (time, user, action, IP, country, city, result, details)
+  with the same quoting and spreadsheet-formula neutralisation as the audit export, under a timestamped
+  filename so two exports in a day cannot overwrite each other.
 - **24-hour rollup** above the table: successes, failures, distinct source IPs, and a per-country
   `failed/ok` chip, so a credential-spray attempt is visible without reading every row. The rollup is
   advisory: a failed aggregate logs a warning and never hides the event list.
