@@ -129,6 +129,7 @@ The console ships 43 routed pages. Organised by workstream:
 - **Registration secrets minted server-side**: a sealed row in the DB binds to the first agent that registers with it. Injection happens via `-ldflags`, so the secret never appears in plaintext on the build line. Also available as a CLI: `mint-reg-secret` (can bind to a tenant so the agent lands in that tenant).
 - **Formats**: Windows EXE/DLL, PowerShell, Linux ELF, macOS binaries, shellcode, Donut, one-liners, and a .NET assembly pipeline. Custom icons and JPG double-extension disguise included.
 - **Module inclusion** (`docs/AGENT_MODULES.md`): build agents with only the modules you need — e.g. `core` for the minimal implant — trimming payload size and attack surface.
+- **TLS fingerprint (JA3/JA4)**: an optional per-build setting. `stable` (default) keeps the fixed Chrome Auto ClientHello; `randomize per connection` hands out a real browser profile on every handshake, and a full profile name (`chrome`, `firefox`, `safari`, `edge`, `ios`, `android`, `360`, `qq`) pins one. JA3 and JA4 are both derived from the same hello, so one option moves both hashes — a client cannot randomize one while keeping the other stable.
 - **Artifact signing**: ECDSA code-signing flow with a pluggable key.
 - **Benign import spraying** to blend PE artifacts into their environment.
 - **mTLS payload stagers** presenting a client certificate embedded in the stager; the fetch is auth-gated (beacon key required) and never serves payloads to unauthenticated callers.

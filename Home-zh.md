@@ -129,6 +129,10 @@ docker pull ghcr.io/r0si/forgec2:edge
 - **注册密钥在服务端铸造**：DB 里的一行密封记录会绑定到第一个用它注册的智能体。注入通过 `-ldflags` 完成，密钥在明文下永远不出现在构建命令行上。也可通过 CLI：`mint-reg-secret`（可绑定租户，让智能体落到指定租户）。
 - **格式**：Windows EXE/DLL、PowerShell、Linux ELF、macOS 二进制、shellcode、Donut、one-liner，以及 .NET 程序集流水线。内置自定义图标与 JPG 双扩展名伪装。
 - **模块裁剪**（`docs/AGENT_MODULES.md`）：只编译需要的模块——比如 `core` 极简版，把 payload 体积与攻击面最小化。
+- **TLS 指纹（JA3/JA4）**：构建时的可选项。`stable`（默认）保持固定的 Chrome Auto ClientHello；
+  「每次连接随机化」会在每次握手换用真实浏览器 profile；也可以直接固定一个 profile
+  （`chrome`、`firefox`、`safari`、`edge`、`ios`、`android`、`360`、`qq`）。JA3 与 JA4 都由同一个
+  ClientHello 推导，所以一个选项会同时改变两个哈希——客户端无法只随机化其中一个而让另一个保持稳定。
 - **制品签名**：ECDSA 代码签名流程，密钥可插拔。
 - **良性导入喷洒**，让 PE 制品融入环境。
 - **mTLS payload stager** 内嵌客户端证书身份；拉取要求认证（beacon key），未经认证的调用方永远拿不到 payload。
