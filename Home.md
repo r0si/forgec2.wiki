@@ -199,6 +199,31 @@ The full per-task × per-OS matrix (including C-implant deltas) lives in [`docs/
 - **Hash-chained audit log** (`auditEntryHash`, `PrevHash` → `EntryHash`): detects **partial** tampering (one row edited, one row removed, a link rewritten). The hash is unkeyed and the algorithm public, so it deliberately does **not** claim to detect a full rewrite — that would need a keyed MAC or an external anchor. Purges leave a marker record; verification accepts a discontinuity only at the window start when the id sequence has a gap; exports stream NDJSON with every hashed field plus both hashes for offline verification.
 - **Read-only demo** ships with a narrowly-scoped observer role and a read-only gateway: business writes, beacon endpoints, and WebSocket upgrades are rejected there.
 
+### Login log: who signed in, from where
+
+`/audit` has a second tab, **Login log**, that answers the question the full audit stream buries:
+who authenticated, from which IP, from which country, when, and with what result.
+
+- **Columns**: time (RFC3339, UTC), user, IP, country, result, details — with a user-substring filter,
+  a success/failed filter and server-side pagination.
+- **24-hour rollup** above the table: successes, failures, distinct source IPs, and a per-country
+  `failed/ok` chip, so a credential-spray attempt is visible without reading every row. The rollup is
+  advisory: a failed aggregate logs a warning and never hides the event list.
+- **The audit chain stays the source of truth.** The endpoint requires `audit.read` and is tenant-scoped
+  like the audit page; it returns only `login`, `login_failed` and `logout` rows (an allowlist, not a
+  pattern), so a future audit action cannot leak into an authentication view.
+- **Countries live in a separate cache table** (`login_geos`, keyed by IP, seven-day TTL) and **not on
+  the audit row**: the audit log is a hash chain, so rewriting a row after insert to attach a country
+  would break the chain it exists to protect. Resolution is also kept off the request path — the panel
+  reads the cache, queues misses, and a single rate-limited background worker fills them in, labelled
+  `Unknown (resolving)` until it does.
+- **Opt-in egress.** Country lookup requires `server.geoip_enabled: true`; it tries ip-api.com, then
+  ip.zxinc.org (UTF-8, no shared quota, which keeps the feature usable on networks that cannot reach the
+  first), then ip.taobao.com, backs a refusing provider off for two minutes, and makes no call at all
+  when the flag is off.
+- **Not a public-demo surface.** The demo observer role does not hold `audit.read`, so visitor IPs are
+  never exposed on the public demo.
+
 ---
 
 ## 8. Supply chain & updates
@@ -234,6 +259,7 @@ Everything lives in one YAML file — [`config.example.yaml`](https://github.com
 | `implant.default_skip_tls` | Agent skip-TLS from build time |
 | `ai.provider` / `api_key` / `model` | AI assistant backend |
 | `rate_limit.login.*` | Auth brute-force protection |
+| `server.geoip_enabled` | Opt-in country lookup for sign-in IPs (and beacon IPs): contacts ip-api.com, then ip.zxinc.org, then ip.taobao.com. Off by default — no outbound call when disabled |
 
 Secrets (JWT, beacon key, loot/ext-c2/backup/credential/CSRF keys) are generated on first boot, persisted to the same file with `0600` permissions, and can be reloaded without restart from the console (`reload` command); unknown keys survive console saves (a save never deletes keys it doesn't know).
 

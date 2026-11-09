@@ -199,6 +199,23 @@ teamserver 和 agent 共用同一张注册表 spec——控制台上看到的，
 - **哈希链审计日志**（`auditEntryHash`，`PrevHash` → `EntryHash`）：能 detect **部分**篡改（一行被改、一行被删、链接被改写）。哈希未带密钥、算法公开，所以**故意不宣称**能 detect 完整重写——那需要 keyed MAC 或外部锚定。 purge 会留一条标记记录；验证只在窗口开头 id 序列有缺口时接受断 discontinuity；导出以 NDJSON 输出每个 hashed 字段 + 两个哈希，支持离线第三方验证。
 - **只读演示**自带窄权限 observer 角色和只读网关：业务写、信标端点、WebSocket 升级都会被拒。
 
+### 登录日志：谁、从哪来、什么时候
+
+`/audit` 的第二个标签页 **登录日志（Login log）** 专门回答完整审计流里被淹没的问题：
+
+- **列**：时间（RFC3339，UTC）、用户、IP、国家、结果、说明；支持用户模糊筛选、成功/失败筛选、服务端分页。
+- **表格上方的 24 小时汇总**：成功数、失败数、独立来源 IP 数，以及按国家聚合的 `失败/成功` 徽章 ——
+  一眼能看出是不是有人在撞库，不必逐行读。汇总是**辅助信息**：聚合失败只写 warning，绝不隐藏事件列表。
+- **审计链仍是唯一事实来源**：接口要求 `audit.read`，并像审计页一样按租户隔离；只返回
+  `login` / `login_failed` / `logout`（白名单而非模式匹配），未来新增的审计动作不会混进认证视图。
+- **国家放在独立缓存表**（`login_geos`，按 IP 主键、7 天 TTL），**不写审计行**：审计是哈希链，
+  插入后再回填国家会破坏它本来要保护的链。解析同样不放在请求路径上 —— 面板只读缓存、把未命中的 IP 入队，
+  由单个后台 worker 限速补齐，补齐前显示「未知（解析中）」。
+- **外发是显式开关**：国家解析需要 `server.geoip_enabled: true`；依次尝试 ip-api.com、ip.zxinc.org
+  （UTF-8、无共享配额，让无法访问前者的网络仍然可用）、ip.taobao.com；被限流的 provider 退避 2 分钟；
+  开关关闭时**完全不发请求**。
+- **不属于公开演示面**：demo observer 角色没有 `audit.read`，公开演示站不会暴露访客 IP。
+
 ---
 
 ## 8. 供应链与更新
@@ -234,6 +251,7 @@ teamserver 和 agent 共用同一张注册表 spec——控制台上看到的，
 | `implant.default_skip_tls` | 构建时智能体跳 TLS |
 | `ai.provider` / `api_key` / `model` | AI 助手后端 |
 | `rate_limit.login.*` | 登录防爆破 |
+| `server.geoip_enabled` | 登录 IP（以及信标 IP）国家解析的开关：依次 ip-api.com、ip.zxinc.org、ip.taobao.com。默认关闭，关闭时不发任何外发请求 |
 
 密钥（JWT、beacon key、loot/ext-c2/backup/credential/CSRF）首次启动自动生成，0600 写回到同一文件，并可从控制台命令 `reload` 热加载；控制台保存不会删除它不认识的 key（未知 key 保全）。
 
