@@ -215,7 +215,8 @@ teamserver 和 agent 共用同一张注册表 spec——控制台上看到的，
   由单个后台 worker 限速补齐，补齐前显示「未知（解析中）」。
 - **外发是显式开关**：国家解析需要 `server.geoip_enabled: true`；依次尝试 ip-api.com、ip.zxinc.org
   （UTF-8、无共享配额，让无法访问前者的网络仍然可用）、ip.taobao.com；被限流的 provider 退避 2 分钟；
-  开关关闭时**完全不发请求**。
+  开关关闭时**完全不发请求**。**同一条链**也用于解析智能体上线 IP 的国家/坐标列；只有 ip-api.com 提供
+  坐标，所以回退 provider 的答案只更新国家/城市，不会把地图标记移动到 (0,0)。
 - **不属于公开演示面**：demo observer 角色没有 `audit.read`，公开演示站不会暴露访客 IP。
 
 ---

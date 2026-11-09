@@ -223,7 +223,9 @@ who authenticated, from which IP, from which country, when, and with what result
 - **Opt-in egress.** Country lookup requires `server.geoip_enabled: true`; it tries ip-api.com, then
   ip.zxinc.org (UTF-8, no shared quota, which keeps the feature usable on networks that cannot reach the
   first), then ip.taobao.com, backs a refusing provider off for two minutes, and makes no call at all
-  when the flag is off.
+  when the flag is off. The **same chain** resolves an agent's check-in IP for the console's
+  country/coordinate columns; only ip-api.com publishes coordinates, so a fallback answer updates
+  country and city without moving the agent's map marker.
 - **Not a public-demo surface.** The demo observer role does not hold `audit.read`, so visitor IPs are
   never exposed on the public demo.
 
